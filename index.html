@@ -232,23 +232,95 @@ el.innerHTML=c.messages.map(m=>`<div class="bubble ${m.from==='me'?'me':'them'}"
 el.scrollTop=el.scrollHeight;
 }
 
-function sendMessage(){
+async function sendMessage(){
 let input=document.getElementById('message-input');
-let text=input.value.trim();if(!text)return;
-let c=chats.find(x=>x.id===activeId);if(!c)return;
-c.messages.push({from:'me',text});save('noir_chats',chats);
-input.value='';renderMessages();
+let text=input.value.trim();
+if(!text)return;
+
+let c=chats.find(x=>x.id===activeId);
+if(!c)return;
+
+c.messages.push({from:'me',text});
+save('noir_chats',chats);
+input.value='';
+renderMessages();
+
+input.disabled=true;
+
+try{
+const response=await fetch('https://noir-chat.krisstezar.workers.dev/',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+messages:c.messages
+.filter(m=>m.text)
+.map(m=>({
+role:m.from==='me'?'user':'assistant',
+content:m.text
+}))
+})
+});
+
+const data=await response.json();
+
+if(!response.ok)throw new Error(data.error||'Ошибка сервера');
+
+c.messages.push({from:'them',text:data.reply});
+save('noir_chats',chats);
+renderMessages();
+
+}catch(error){
+alert('Не удалось получить ответ Минхо: '+error.message);
+}finally{
+input.disabled=false;
+input.focus();
+}
 }
 
-function sendImage(input){
-let file=input.files[0];if(!file)return;
-let reader=new FileReader();
-reader.onload=()=>{
-let c=chats.find(x=>x.id===activeId);if(!c)return;
-c.messages.push({from:'me',image:reader.result});
-save('noir_chats',chats);renderMessages();input.value='';
-};
-reader.readAsDataURL(file);
+
+async function sendMessage(){
+let input=document.getElementById('message-input');
+let text=input.value.trim();
+if(!text)return;
+
+let c=chats.find(x=>x.id===activeId);
+if(!c)return;
+
+c.messages.push({from:'me',text});
+save('noir_chats',chats);
+input.value='';
+renderMessages();
+
+input.disabled=true;
+
+try{
+const response=await fetch('https://noir-chat.krisstezar.workers.dev/',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+messages:c.messages
+.filter(m=>m.text)
+.map(m=>({
+role:m.from==='me'?'user':'assistant',
+content:m.text
+}))
+})
+});
+
+const data=await response.json();
+
+if(!response.ok)throw new Error(data.error||'Ошибка сервера');
+
+c.messages.push({from:'them',text:data.reply});
+save('noir_chats',chats);
+renderMessages();
+
+}catch(error){
+alert('Не удалось получить ответ Минхо: '+error.message);
+}finally{
+input.disabled=false;
+input.focus();
+}
 }
 
 function chatOptions(){
