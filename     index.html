@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telegram — переписка</title>
+<style>
+:root{--bg:#dfe7ef;--panel:#fff;--blue:#3390ec;--sent:#d9fdd3;--text:#17212b;--muted:#708499;--line:#e7edf2}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#d9e5ee,#edf2f6);font-family:Arial,Helvetica,sans-serif;color:var(--text);min-height:100vh;display:grid;place-items:center}
+.phone{width:min(100vw,440px);height:min(900px,100vh);min-height:600px;background:#f4f7fa;border-radius:28px;overflow:hidden;box-shadow:0 20px 70px #26384b44;position:relative;display:flex;flex-direction:column}
+.status{height:28px;padding:6px 18px 0;font-size:12px;font-weight:bold;display:flex;justify-content:space-between;background:#fff}
+.top{height:58px;background:#fff;display:flex;align-items:center;padding:0 14px;gap:12px;border-bottom:1px solid var(--line);flex-shrink:0}
+.icon{border:0;background:none;font-size:23px;color:#398bd5;cursor:pointer;padding:4px}.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#cbd8e4}.topinfo{flex:1;min-width:0}.topinfo b{display:block;font-size:16px}.topinfo small{color:var(--muted);font-size:12px}
+.view{display:none;flex:1;min-height:0;flex-direction:column}.view.active{display:flex}
+.chatbg{flex:1;overflow-y:auto;padding:16px 12px;background-color:#dce7ed;background-image:radial-gradient(#ffffff90 1px,transparent 1px);background-size:18px 18px}
+.day{text-align:center;margin:5px auto 15px;background:#b8cbd7;color:#fff;border-radius:14px;padding:5px 12px;width:max-content;font-size:11px}
+.msg{max-width:83%;padding:9px 11px 6px;border-radius:13px;margin:7px 0;box-shadow:0 1px 1px #0001;font-size:14px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}
+.msg.in{background:#fff;border-top-left-radius:4px}.msg.out{background:var(--sent);margin-left:auto;border-top-right-radius:4px}
+.time{display:block;text-align:right;font-size:10px;color:#82929c;margin:3px 0 0 12px}
+.typing{font-size:12px;color:#718391;margin:8px 5px}
+.composer{display:flex;gap:8px;padding:10px;background:#fff;align-items:flex-end;border-top:1px solid var(--line)}
+.composer textarea{resize:none;border:0;outline:0;background:#f1f3f5;border-radius:20px;padding:12px 14px;flex:1;max-height:100px;font:14px Arial}
+.send{width:42px;height:42px;border:0;border-radius:50%;background:var(--blue);color:#fff;font-size:19px;cursor:pointer}
+.homehead{padding:14px 18px;background:#fff;display:flex;justify-content:space-between;align-items:center;font-size:21px;font-weight:bold}
+.search{margin:10px 14px;background:#edf1f4;border-radius:12px;padding:11px;color:#82909b;font-size:14px}
+.stories{display:flex;gap:13px;padding:12px 14px;background:#fff;overflow-x:auto;border-bottom:1px solid var(--line)}
+.story{width:62px;flex-shrink:0;text-align:center;font-size:11px;color:#526170;cursor:pointer}.ring{width:56px;height:56px;border-radius:50%;padding:3px;border:2px solid #39a2e8;margin:0 auto 5px}.ring img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.chatrow{display:flex;align-items:center;gap:12px;padding:12px 15px;background:#fff;border-bottom:1px solid #f0f2f4;cursor:pointer}.chatrow .avatar{width:52px;height:52px}.rowtext{flex:1;min-width:0}.rowtext b{display:block;margin-bottom:5px}.rowtext small{color:#81909d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.profile{overflow-y:auto;background:#f5f7f9}.cover{height:145px;background:linear-gradient(130deg,#a4c6df,#e8d8d0);position:relative}.profilepic{width:94px;height:94px;border-radius:50%;object-fit:cover;border:4px solid white;position:absolute;left:18px;bottom:-38px}.profilebody{padding:48px 20px 20px}.profilebody h2{margin:0 0 4px}.handle{color:#7b8995;font-size:13px}.bio{margin:16px 0;padding:14px;background:#fff;border-radius:12px;line-height:1.5;font-size:14px}.detail{background:#fff;padding:14px;border-radius:12px;margin:8px 0;font-size:14px}.btn{border:0;background:var(--blue);color:white;padding:11px 16px;border-radius:10px;font-weight:bold;cursor:pointer}.ghost{background:#e8f2fb;color:#2786d3}.editform{padding:16px;overflow:auto}.editform label{display:block;font-size:12px;color:#718091;margin:12px 0 5px}.editform input,.editform textarea{width:100%;border:1px solid #dce3e9;border-radius:9px;padding:11px;font:14px Arial}.storyscreen{background:#111;color:#fff;position:absolute;inset:28px 0 0;z-index:5;display:none;flex-direction:column}.storyscreen img{width:100%;height:100%;object-fit:contain}.storycaption{position:absolute;bottom:40px;left:20px;right:20px;text-shadow:0 1px 5px #000;font-size:18px}.storyclose{position:absolute;right:16px;top:15px;background:#0008;color:#fff;border:0;border-radius:50%;width:36px;height:36px;font-size:20px}.storybar{height:3px;background:#ffffff88;margin:10px 12px}.storybar:after{content:"";display:block;width:100%;height:3px;background:white}
+.modal{position:absolute;inset:0;background:#0007;z-index:8;display:none;align-items:center;justify-content:center;padding:20px}.modalbox{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:350px}.modalbox h3{margin-top:0}.modalbox input,.modalbox textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;margin:6px 0 12px;font:14px Arial}
+@media(min-width:600px){.phone{height: min(900px,94vh)}}
+</style></head>
+<body><main class="phone">
+<div class="status"><span>9:41</span><span>●●● ▰</span></div>
+<section id="home" class="view active">
+ <div class="homehead"><span>Telegram</span><button class="icon" onclick="openEdit('self')">⚙</button></div>
+ <div class="search">⌕ Поиск</div>
+ <div class="stories" id="stories"></div>
+ <div class="chatrow" onclick="showChat()"><img class="avatar" id="rowAvatar"><div class="rowtext"><b>Ли Минхо</b><small id="lastPreview">ты опять не спишь?</small></div><small id="lastTime">сейчас</small></div>
+ <div class="chatrow" onclick="alert('Здесь пока нет других чатов.')"><div class="avatar" style="display:grid;place-items:center;background:#d9e4ed">＋</div><div class="rowtext"><b>Новый чат</b><small>Начать переписку</small></div></div>
+</section>
+<section id="chat" class="view">
+ <header class="top"><button class="icon" onclick="showHome()">‹</button><img class="avatar" id="chatAvatar" onclick="showProfile()"><div class="topinfo" onclick="showProfile()"><b>Ли Минхо</b><small id="online">был недавно</small></div><button class="icon" onclick="showProfile()">⋮</button></header>
+ <div class="chatbg" id="messages"><div class="day">Сегодня</div></div>
+ <div class="composer"><textarea id="input" rows="1" placeholder="Сообщение" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send()}"></textarea><button class="send" onclick="send()">➤</button></div>
+</section>
+<section id="profile" class="view profile">
+ <header class="top"><button class="icon" onclick="showChat()">‹</button><div class="topinfo"><b>Профиль</b></div><button class="icon" onclick="openEdit('self')">✎</button></header>
+ <div class="cover"><img class="profilepic" id="profileAvatar"></div>
+ <div class="profilebody"><h2 id="profileName">Ли Минхо</h2><div class="handle" id="profileHandle">@minho_lee · в сети недавно</div><div class="bio" id="profileBio"></div><div class="detail">⌁ <span id="profilePhone">Информация о пользователе</span></div><div class="detail">📷 Истории и фотографии</div><button class="btn" onclick="showChat()">Написать сообщение</button></div>
+</section>
+<section id="edit" class="view">
+ <header class="top"><button class="icon" onclick="backFromEdit()">‹</button><div class="topinfo"><b>Изменить профиль</b></div></header>
+ <div class="editform"><label>Имя</label><input id="editName"><label>Имя пользователя</label><input id="editHandle"><label>О себе</label><textarea id="editBio" rows="4"></textarea><label>Ссылка на фото профиля (необязательно)</label><input id="editPhoto" placeholder="https://..."><button class="btn" onclick="saveProfile()">Сохранить</button></div>
+</section>
+<div class="storyscreen" id="storyScreen"><div class="storybar"></div><button class="storyclose" onclick="closeStory()">×</button><img id="storyImage"><div class="storycaption" id="storyCaption"></div></div>
+<div class="modal" id="storyModal"><div class="modalbox"><h3>Новая история</h3><input id="storyUrl" placeholder="Ссылка на фото (можно оставить пустой)"><textarea id="storyText" rows="3" placeholder="Подпись к истории"></textarea><button class="btn" onclick="publishStory()">Опубликовать</button> <button class="btn ghost" onclick="closeModal()">Отмена</button></div></div>
+</main>
+<script>
+const photos=[
+'https://www.allkpop.com/upload/2025/06/content/300258/web_data/allkpop_1751267023_resized-portrait-1200px.png',
+'https://legacy.kpopping.com/68/4/221008-STRAY-KIDS-Instagram-Update-Lee-Know-documents-1.jpeg',
+'https://goatimg.koreatimes.co.kr/images/thumbnail/main/9b8a4b79-b68e-4d86-a9c9-233f1404ecba.png',
+'https://thetv.jp/i/nw/1122563/11474351.jpg?w=615'
+];
+const defaultMinho={name:'Ли Минхо',handle:'minho_lee',bio:'27. Сеул. Работаю, иногда готовлю лучше, чем разговариваю. Люблю кошек, ночные прогулки и людей, которые умеют поддержать разговор.',photo:photos[0]};
+let minho=JSON.parse(localStorage.getItem('minhoProfile')||'null')||defaultMinho;
+let me=JSON.parse(localStorage.getItem('myProfile')||'null')||{name:'Хан Джисон',handle:'hanjisung',bio:'',photo:''};
+let messages=JSON.parse(localStorage.getItem('tgMessages')||'null');
+if(!messages) messages=[
+{from:'in',text:'ты опять не спишь?',time:'01:14'},
+{from:'in',text:'у меня уже складывается впечатление, что ты питаешься исключительно ночным воздухом и кофе',time:'01:15'},
+{from:'out',text:'а ты почему не спишь тогда',time:'01:19'},
+{from:'in',text:'я работаю. в отличие от некоторых подозрительных личностей',time:'01:20'},
+{from:'in',text:'ладно, вру. просто увидел, что ты онлайн',time:'01:20'},
+{from:'in',text:'как день прошёл?',time:'01:21'}
+];
+let stories=JSON.parse(localStorage.getItem('tgStories')||'null')||[
+{owner:'minho',url:photos[1],text:'кофе и попытка выглядеть продуктивным'},
+{owner:'minho',url:photos[2],text:'сегодня хороший свет'}
+];
+let editTarget='self',previousView='home';
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem('tgMessages',JSON.stringify(messages));localStorage.setItem('tgStories',JSON.stringify(stories));localStorage.setItem('minhoProfile',JSON.stringify(minho));localStorage.setItem('myProfile',JSON.stringify(me))}
+function avatar(){return minho.photo||photos[0]}
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(id).classList.add('active')}
+function showHome(){show('home');renderHome()}
+function showChat(){show('chat');renderMessages();$('input').focus()}
+function showProfile(){show('profile');$('profileAvatar').src=avatar();$('profileName').textContent=minho.name;$('profileHandle').textContent='@'+minho.handle+' · был недавно';$('profileBio').textContent=minho.bio;$('profilePhone').textContent='Личный профиль';}
+function openEdit(target){editTarget=target;previousView=$('chat').classList.contains('active')?'chat':'home';let p=target==='self'?me:minho;$('editName').value=p.name;$('editHandle').value=p.handle;$('editBio').value=p.bio;$('editPhoto').value=p.photo||'';show('edit')}
+function backFromEdit(){show(editTarget==='self'?previousView:'profile')}
+function saveProfile(){let p={name:$('editName').value||'Без имени',handle:$('editHandle').value.replace('@','')||'user',bio:$('editBio').value,photo:$('editPhoto').value.trim()};if(editTarget==='self')me=p;else minho=p;persist();renderHome();if(editTarget==='self')show(previousView);else showProfile()}
+function renderHome(){$('rowAvatar').src=avatar();$('chatAvatar').src=avatar();let last=messages[messages.length-1];$('lastPreview').textContent=(last.from==='out'?'Вы: ':'')+last.text;$('lastTime').textContent=last.time;let s=$('stories');s.innerHTML='';let mine=document.createElement('div');mine.className='story';mine.innerHTML='<div class="ring" style="border-color:#b9c5cf"><img src="'+(me.photo||'https://i.pravatar.cc/100?img=12')+'"></div>Моя история';mine.onclick=()=>{$('storyModal').style.display='flex'};s.append(mine);stories.forEach((st,i)=>{let d=document.createElement('div');d.className='story';d.innerHTML='<div class="ring"><img src="'+(st.owner==='minho'?avatar():st.url)+'"></div>'+(st.owner==='minho'?'Минхо':'Вы');d.onclick=()=>openStory(st);s.append(d)})}
+function renderMessages(){let box=$('messages');box.innerHTML='<div class="day">Сегодня</div>';messages.forEach(m=>{let d=document.createElement('div');d.className='msg '+m.from;d.textContent=m.text;let t=document.createElement('span');t.className='time';t.textContent=m.time+(m.from==='out'?' ✓✓':'');d.append(t);box.append(d)});box.scrollTop=box.scrollHeight}
+function now(){return new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
+function send(){let v=$('input').value.trim();if(!v)return;messages.push({from:'out',text:v,time:now()});$('input').value='';persist();renderMessages();renderHome();$('online').textContent='печатает…';setTimeout(()=>reply(v),1200+Math.random()*1800)}
+function reply(v){let x=v.toLowerCase(),r;
+if(/привет|хай|здравств/.test(x))r=['привет. решил напомнить о своём существовании?','о, явление народу. привет','привет, Джисон. как ты?'][Math.floor(Math.random()*3)];
+else if(/скуч|соскуч/.test(x))r=['а ты проверяешь?','немного. но не зазнавайся','мог бы сказать, что да, но тогда ты станешь невыносимым'][Math.floor(Math.random()*3)];
+else if(/люблю|нравишься/.test(x))r=['…ты сейчас это серьёзно написал?','я перечитал сообщение три раза. дай мне секунду','вот так просто решил выбить меня из колеи?'][Math.floor(Math.random()*3)];
+else if(/спать|сон|ноч/.test(x))r=['ещё пять минут. знаменитые последние слова','ты первый иди спать, я проверю, чтобы ты не передумал','у меня режим сна как социальная жизнь у кактуса'][Math.floor(Math.random()*3)];
+else if(/почему|зачем/.test(x))r=['потому что мне так захотелось. аргумент железный','хороший вопрос. следующий','ты задаёшь слишком много вопросов для человека, который сам всё знает'][Math.floor(Math.random()*3)];
+else if(/ахах|хах|😂|🤣/.test(x))r=['не смейся, я вообще-то серьёзный человек','я рад, что ты оценил. аплодисменты можно переводом','всё, теперь я тоже смеюсь. доволен?'];
+else if(/да|нет/.test(x))r=['это был самый содержательный ответ за сегодня','понятно. продолжай, я внимательно слушаю','ладно, принимается. но подробности всё-таки интереснее'];
+else r=['хм. и что ты собираешься с этим делать?','рассказывай дальше, я слушаю','звучит как начало сомнительной истории. мне уже интересно','подожди, я пытаюсь понять, ты сейчас серьёзно или опять меня провоцируешь','ты умеешь появиться с сообщением и заставить меня отвлечься от всего остального','ладно, это я запомню. кстати, ты ел сегодня?'][Math.floor(Math.random()*6)];
+messages.push({from:'in',text:r,time:now()});persist();$('online').textContent='был недавно';renderMessages();renderHome()}
+function openStory(st){$('storyImage').src=st.url;$('storyCaption').textContent=st.text;$('storyScreen').style.display='flex'}
+function closeStory(){$('storyScreen').style.display='none'}
+function closeModal(){$('storyModal').style.display='none'}
+function publishStory(){let url=$('storyUrl').value.trim()||'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=900';stories.unshift({owner:'me',url,text:$('storyText').value||'✨'});persist();closeModal();renderHome()}
+renderHome();renderMessages();
+</script></body></html>
