@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#f5f5f7">
+<meta name="description" content="Вымышленная интерактивная переписка с Минхо в стиле Telegram">
+<title>Telegram — переписка</title>
+<style>
+:root{--bg:#f4f4f7;--panel:#fff;--text:#171719;--muted:#8e8e93;--blue:#2787ed;--line:#e7e7eb;--out:#d9fdd3;--in:#fff}
+*{box-sizing:border-box}body{margin:0;background:#dfe3e9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text)}
+.phone{width:min(100%,430px);height:100dvh;min-height:600px;margin:auto;background:var(--bg);position:relative;overflow:hidden;box-shadow:0 0 35px #0002}
+.status{height:28px;padding:5px 19px 0;font-size:12px;font-weight:650;display:flex;justify-content:space-between;background:var(--bg)}
+.screen{height:calc(100% - 28px);display:none;flex-direction:column}.screen.active{display:flex}
+.top{height:56px;display:flex;align-items:center;padding:0 14px;gap:12px;background:#f8f8fa;border-bottom:1px solid var(--line);flex-shrink:0}
+.top h1{font-size:19px;margin:0;font-weight:700;flex:1}.iconbtn{border:0;background:none;color:var(--blue);font-size:16px;padding:7px;cursor:pointer}
+.search{margin:10px 12px;background:#e8e8ed;border-radius:11px;padding:8px 12px;color:var(--muted);font-size:14px}
+.stories{display:flex;gap:14px;padding:10px 13px 13px;overflow-x:auto;background:#f8f8fa;border-bottom:1px solid var(--line)}
+.story{width:62px;flex-shrink:0;text-align:center;font-size:11px;color:#555}.ring{width:58px;height:58px;padding:2px;border-radius:50%;border:2px solid #2695e9;margin:0 auto 5px;position:relative}.ring img{width:100%;height:100%;border-radius:50%;object-fit:cover}.ring.add{border:2px dashed #aaa;display:grid;place-items:center;font-size:26px;color:var(--blue);background:white}
+.chatrow{display:flex;align-items:center;gap:12px;padding:11px 14px;background:#fff;border-bottom:1px solid #f0f0f2;cursor:pointer}
+.avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#ddd;flex-shrink:0}.rowtext{min-width:0;flex:1}.rowhead{display:flex;justify-content:space-between;gap:8px}.rowhead b{font-size:16px}.time,.preview{font-size:12px;color:var(--muted)}.preview{margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.bottomnav{height:60px;margin-top:auto;display:flex;justify-content:space-around;align-items:center;background:#f8f8fa;border-top:1px solid var(--line);color:#85858b;font-size:11px}.navitem{text-align:center;cursor:pointer}.navitem span{display:block;font-size:21px;margin-bottom:2px}.navitem.sel{color:var(--blue)}
+.chathead{height:58px;display:flex;align-items:center;padding:0 10px;gap:9px;background:#f8f8fa;border-bottom:1px solid var(--line);flex-shrink:0}
+.chathead .avatar{width:39px;height:39px}.chatname{flex:1;min-width:0}.chatname b{display:block;font-size:16px}.chatname small{font-size:12px;color:var(--muted)}
+.messages{flex:1;overflow-y:auto;padding:14px 10px 12px;background-color:#e8edf1;background-image:radial-gradient(#cbd5dc 0.6px,transparent .6px);background-size:18px 18px}
+.day{width:max-content;margin:4px auto 13px;background:#cbd5dcaa;border-radius:12px;padding:4px 10px;font-size:11px;color:#52606b}
+.msg{max-width:83%;width:max-content;padding:8px 10px 5px;margin:5px 0;border-radius:13px;background:var(--in);box-shadow:0 1px 1px #0001;font-size:15px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;position:relative}
+.msg.out{margin-left:auto;background:var(--out);border-bottom-right-radius:4px}.msg.in{border-bottom-left-radius:4px}
+.meta{display:flex;justify-content:flex-end;gap:4px;color:#7e898c;font-size:10px;margin-top:3px}
+.typing{font-size:12px;color:#687780;padding:4px 12px;min-height:22px}
+.composer{display:flex;align-items:flex-end;gap:8px;padding:8px;background:#f7f7f9;border-top:1px solid var(--line);flex-shrink:0}
+.composer textarea{resize:none;max-height:100px;min-height:38px;flex:1;border:0;border-radius:19px;padding:10px 14px;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;outline:none;background:white}
+.send{width:39px;height:39px;border-radius:50%;border:0;background:var(--blue);color:white;font-size:18px}
+.profile{overflow:auto;align-items:center;text-align:center}.cover{height:145px;width:100%;background:linear-gradient(135deg,#a8b8c8,#e8d9d4);position:relative}.profilepic{width:108px;height:108px;border-radius:50%;object-fit:cover;border:4px solid var(--bg);margin-top:-54px;position:relative;background:#ddd}.pname{font-size:22px;font-weight:750;margin:8px 0 3px}.handle{color:var(--muted);font-size:14px}.bio{max-width:310px;margin:14px auto;padding:0 18px;line-height:1.45;color:#555}.info{width:100%;margin-top:12px;background:white;text-align:left;padding:14px 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px}.info div{padding:7px 0}.action{margin:14px;border:0;border-radius:10px;padding:12px 18px;background:var(--blue);color:white;font-size:15px}
+.settings{padding:16px;overflow:auto}.field{margin:12px 0}.field label{display:block;color:#777;font-size:13px;margin-bottom:6px}.field input,.field textarea{width:100%;border:1px solid #ddd;border-radius:10px;padding:11px;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:white}.hint{font-size:12px;color:#777;line-height:1.4}.storyviewer{background:#16191f;color:white;justify-content:space-between}.storyphoto{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}.storyshade{position:absolute;inset:0;background:linear-gradient(#0008,transparent 25%,transparent 75%,#0008)}.storytop,.storycaption{z-index:1;position:relative;padding:18px}.storytop{display:flex;align-items:center;gap:10px}.storytop .avatar{width:38px;height:38px}.storycaption{margin-top:auto;font-size:17px;padding-bottom:45px}
+.hidden{display:none!important}
+</style></head>
+<body><main class="phone">
+<div class="status"><span id="clock">09:41</span><span>●●●  ▰  100%</span></div>
+
+<section id="home" class="screen active">
+ <header class="top"><h1>Чаты</h1><button class="iconbtn" onclick="showSettings()">⚙</button><button class="iconbtn" onclick="editMyProfile()">✎</button></header>
+ <div class="search">⌕ Поиск</div>
+ <div class="stories" id="stories"></div>
+ <div id="chatlist">
+  <div class="chatrow" onclick="openChat()"><img class="avatar" id="listAvatar"><div class="rowtext"><div class="rowhead"><b>Минхо</b><span class="time" id="lastTime">09:41</span></div><div class="preview" id="lastPreview">был(а) недавно</div></div></div>
+ </div>
+ <nav class="bottomnav"><div class="navitem sel"><span>☏</span>Контакты</div><div class="navitem"><span>◉</span>Звонки</div><div class="navitem"><span>⚙</span>Настройки</div></nav>
+</section>
+
+<section id="chat" class="screen">
+ <header class="chathead"><button class="iconbtn" onclick="goHome()">‹</button><img class="avatar" id="chatAvatar" onclick="openMinhoProfile()"><div class="chatname" onclick="openMinhoProfile()"><b>Минхо</b><small id="online">был(а) недавно</small></div><button class="iconbtn" onclick="openMinhoProfile()">⋯</button></header>
+ <div class="messages" id="messages"><div class="day">сегодня</div></div><div class="typing" id="typing"></div>
+ <div class="composer"><button class="iconbtn" onclick="document.getElementById('attach').click()">＋</button><input id="attach" type="file" accept="image/*" hidden onchange="sendImage(event)"><textarea id="input" rows="1" placeholder="Сообщение" onkeydown="keySend(event)"></textarea><button class="send" onclick="sendMessage()">➤</button></div>
+</section>
+
+<section id="minhoprofile" class="screen profile">
+ <header class="top" style="width:100%"><button class="iconbtn" onclick="openChat()">‹</button><h1>Профиль</h1><button class="iconbtn" onclick="openChat()">⋯</button></header>
+ <div class="cover"></div><img class="profilepic" id="profileAvatar">
+ <div class="pname">Минхо</div><div class="handle">@minho</div><div class="bio" id="minhoBio">обычный человек. иногда готовлю, иногда раздражаюсь. чаще всего — оба варианта одновременно.</div>
+ <div class="info"><div>◷ &nbsp; был(а) недавно</div><div>⌖ &nbsp; Сеул</div><div>♫ &nbsp; музыка, готовка, коты</div></div>
+ <button class="action" onclick="openChat()">Написать сообщение</button>
+ <div style="padding:10px;color:#888;font-size:13px">Фотографии и истории</div><div id="profileGallery" style="display:flex;gap:6px;padding:0 10px 20px;flex-wrap:wrap"></div>
+</section>
+
+<section id="myprofile" class="screen profile">
+ <header class="top" style="width:100%"><button class="iconbtn" onclick="goHome()">‹</button><h1>Мой профиль</h1><button class="iconbtn" onclick="saveMyProfile()">Готово</button></header>
+ <div class="cover"></div><img class="profilepic" id="myAvatar" src="https://i.pravatar.cc/300?img=12">
+ <div class="settings" style="width:100%;text-align:left">
+  <div class="field"><label>Имя</label><input id="myName" value="Хан Джисон"></div>
+  <div class="field"><label>Имя пользователя</label><input id="myHandle" value="jisung"></div>
+  <div class="field"><label>О себе</label><textarea id="myBio" rows="3" placeholder="Расскажи о себе"></textarea></div>
+  <div class="field"><label>Ссылка на фотографию профиля</label><input id="myPhoto" placeholder="https://..."></div>
+  <p class="hint">Профиль сохраняется на этом устройстве. Фото можно выбрать по ссылке.</p>
+ </div>
+</section>
+
+<section id="settings" class="screen">
+ <header class="top"><button class="iconbtn" onclick="goHome()">‹</button><h1>Настройки</h1></header>
+ <div class="settings">
+  <h3>Подключение ИИ</h3>
+  <p class="hint">Вставь адрес своего Cloudflare Worker, который ты настраивала раньше. Секретный OpenRouter API-ключ сюда не вставляй — он должен храниться только в Worker.</p>
+  <div class="field"><label>URL Cloudflare Worker</label><input id="workerUrl" placeholder="https://minho-chat.ТВОЙ-АККАУНТ.workers.dev"></div>
+  <button class="action" style="margin:5px 0" onclick="saveSettings()">Сохранить</button>
+  <p class="hint">Если адрес пока не указан, переписка работает в демонстрационном режиме с локальными ответами. Для полноценного свободного диалога нужен Worker.</p>
+  <hr style="border:0;border-top:1px solid #ddd;margin:22px 0">
+  <h3>О переписке</h3><p class="hint">Это вымышленный персонаж Минхо в альтернативном сюжете, не настоящий аккаунт и не сообщения реального человека.</p>
+  <button class="action" style="background:#e8e8ed;color:#333;margin:5px 0" onclick="clearChat()">Очистить переписку</button>
+ </div>
+</section>
+
+<section id="storyview" class="screen storyviewer">
+ <img class="storyphoto" id="storyPhoto"><div class="storyshade"></div>
+ <div class="storytop"><button class="iconbtn" style="color:white;font-size:24px" onclick="goHome()">×</button><img class="avatar" id="storyAvatar"><b id="storyName">Минхо</b><span style="margin-left:auto" id="storyTime">сейчас</span></div>
+ <div class="storycaption" id="storyCaption"></div>
+</section>
+</main>
+<script>
+const photos=[
+ 'https://commons.wikimedia.org/wiki/Special:FilePath/20240503%20Lee%20Know%20of%20Stray%20Kids.png',
+ 'https://commons.wikimedia.org/wiki/Special:FilePath/Lee%20Know%20in%20Incheon%20Airport%2C%20September%207%2C%202024.png',
+ 'https://commons.wikimedia.org/wiki/Special:FilePath/Lee%20Know%20of%20Stray%20Kids%2C%20September%202%2C%202025%20(9).png'
+];
+const $=id=>document.getElementById(id);
+let history=JSON.parse(localStorage.getItem('minho_messages')||'[]');
+let stories=JSON.parse(localStorage.getItem('minho_stories')||'null')||[
+ {who:'Минхо',photo:photos[0],caption:'вышел за кофе. вернулся с двумя пакетами еды. не спрашивай.',time:'10:24'},
+ {who:'Минхо',photo:photos[1],caption:'погода сегодня подозрительно хорошая.',time:'вчера'}
+];
+let cfg=JSON.parse(localStorage.getItem('minho_cfg')||'{}');
+let my=JSON.parse(localStorage.getItem('minho_me')||'{}');
+const defaultAvatar=photos[0];
+function avatar(){return defaultAvatar}
+function setImgs(){['listAvatar','chatAvatar','profileAvatar','storyAvatar'].forEach(id=>$(id).src=avatar());$('myAvatar').src=my.photo||'https://i.pravatar.cc/300?img=12';}
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$(id).classList.add('active')}
+function goHome(){show('home');renderHome()}
+function openChat(){show('chat');renderMessages();$('input').focus()}
+function openMinhoProfile(){show('minhoprofile');renderGallery()}
+function showSettings(){show('settings');$('workerUrl').value=cfg.url||''}
+function editMyProfile(){show('myprofile');$('myName').value=my.name||'Хан Джисон';$('myHandle').value=my.handle||'jisung';$('myBio').value=my.bio||'';$('myPhoto').value=my.photo||'';setImgs()}
+function saveMyProfile(){my={name:$('myName').value,handle:$('myHandle').value,bio:$('myBio').value,photo:$('myPhoto').value};localStorage.setItem('minho_me',JSON.stringify(my));$('myAvatar').src=my.photo||'https://i.pravatar.cc/300?img=12';goHome()}
+function saveSettings(){cfg.url=$('workerUrl').value.trim();localStorage.setItem('minho_cfg',JSON.stringify(cfg));alert('Сохранено');goHome()}
+function renderStories(){$('stories').innerHTML=`<div class="story" onclick="addStory()"><div class="ring add">＋</div>Моя история</div>`+stories.map((s,i)=>`<div class="story" onclick="viewStory(${i})"><div class="ring"><img src="${s.photo}"></div>${s.who}</div>`).join('')}
+function renderHome(){setImgs();renderStories();let last=history[history.length-1];$('lastPreview').textContent=last?(last.role==='user'?'Вы: ':'')+last.text:'Начните переписку';$('lastTime').textContent=last?last.time:'сейчас'}
+function renderMessages(){let el=$('messages');el.innerHTML='<div class="day">сегодня</div>'+history.map(m=>`<div class="msg ${m.role==='user'?'out':'in'}">${escapeHtml(m.text)}<div class="meta">${m.time}${m.role==='user'?' ✓✓':''}</div></div>`).join('');el.scrollTop=el.scrollHeight;renderHome()}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function stamp(){return new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
+function save(){localStorage.setItem('minho_messages',JSON.stringify(history))}
+function addMessage(role,text){history.push({role,text,time:stamp()});save();renderMessages()}
+function keySend(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}}
+async function sendMessage(){let text=$('input').value.trim();if(!text)return;$('input').value='';addMessage('user',text);$('typing').textContent='Минхо печатает…';$('online').textContent='печатает…';let reply;
+try{reply=cfg.url?await askAI(text):null}catch(e){console.error(e)}
+if(!reply)reply=demoReply(text);
+setTimeout(()=>{addMessage('assistant',reply);$('typing').textContent='';$('online').textContent='был(а) недавно'},cfg.url?150:900+Math.random()*1100)}
+async function askAI(text){
+ const system=`Ты — Минхо, 26-летний обычный парень из Сеула в вымышленной современной истории. Внешность соответствует Ли Минхо, но ты НЕ айдол и не знаменитость, не упоминай Stray Kids. Собеседник — Хан Джисон, с которым у тебя развивается естественное близкое общение. Пиши на русском, как живой человек в Telegram: естественно, с индивидуальным характером, юмором, подколами, иногда матом если уместно, можешь флиртовать постепенно, задавать вопросы, помнить детали переписки. Не отвечай шаблонно и не превращай каждое сообщение в длинный монолог. Иногда отвечай коротко, иногда подробно. Не описывай действия в звёздочках. Ты не обязан быть всегда милым или соглашаться.`;
+ const messages=[{role:'system',content:system},...history.slice(-24).map(m=>({role:m.role==='user'?'user':'assistant',content:m.text}))];
+ const res=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages})});
+ if(!res.ok)throw new Error('Worker error '+res.status);
+ const data=await res.json();
+ return data.reply||data.content||data.message||data.choices?.[0]?.message?.content||null;
+}
+function demoReply(t){let x=t.toLowerCase();if(/привет|хай|здравств/.test(x))return 'о, объявился. я уже думал, ты решил(а) меня игнорировать 😑 как ты?';if(/как дела|как ты/.test(x))return 'нормально. день был длинный, зато я наконец поел. это, пожалуй, главное достижение. а у тебя что происходит?';if(/скуча/.test(x))return 'так. повтори, я не уверен, что правильно прочитал. хотя ладно, не буду заставлять тебя признаваться дважды.';if(/люблю|нравишься/.test(x))return 'ты иногда говоришь такие вещи совершенно внезапно. я даже не успеваю придумать язвительный ответ.';if(/дурак|идиот|бесишь/.test(x))return 'взаимно, Джисон. но почему-то ты всё ещё здесь, так что будем считать, что я тебе нравлюсь.';let a=['и что мне теперь с этой информацией делать? 😭','подожди, расскажи подробнее. я слушаю.','звучит как история, в которой мне уже заранее не понравится один персонаж.','ахахах, ладно, это было неожиданно.','ты сейчас серьёзно или опять проверяешь, насколько у меня крепкие нервы?','я хотел что-то умное ответить, но передумал. как прошёл твой день?'];return a[Math.floor(Math.random()*a.length)]}
+function viewStory(i){let s=stories[i];$('storyPhoto').src=s.photo;$('storyAvatar').src=s.photo;$('storyName').textContent=s.who;$('storyTime').textContent=s.time;$('storyCaption').textContent=s.caption;show('storyview')}
+function addStory(){let url=prompt('Вставь ссылку на фотографию для истории:');if(!url)return;let caption=prompt('Подпись к истории:')||'';stories.unshift({who:my.name||'Хан Джисон',photo:url,caption,time:'сейчас'});localStorage.setItem('minho_stories',JSON.stringify(stories));renderStories()}
+function sendImage(e){let f=e.target.files[0];if(!f)return;let reader=new FileReader();reader.onload=()=>{addMessage('user','📷 Фото отправлено: '+reader.result);};reader.readAsDataURL(f);e.target.value=''}
+function renderGallery(){$('profileGallery').innerHTML=stories.filter(s=>s.who==='Минхо').map(s=>`<img src="${s.photo}" onclick="viewStory(${stories.indexOf(s)})" style="width:31%;height:110px;object-fit:cover;border-radius:8px">`).join('')}
+function clearChat(){if(confirm('Удалить всю переписку на этом устройстве?')){history=[];save();renderMessages();goHome()}}
+$('clock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});setImgs();renderHome();renderMessages();
+</script></body></html>
